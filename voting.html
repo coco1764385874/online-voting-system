@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voting System</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="shortcut icon" href="/images/1.png" type="image/x-icon">
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --secondary-color: #2e59d9;
+            --accent-color: #f6c23e;
+            --dark-color: #5a5c69;
+            --light-color: #f8f9fc;
+        }
+
+        .profile-img {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid white;
+            transition: all 0.3s ease;
+        }
+
+        .profile-img:hover {
+            transform: scale(1.1);
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            min-width: 200px;
+            z-index: 1000;
+        }
+
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 0.5rem 1rem;
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+        }
+
+        .dropdown-divider {
+            border-top: 1px solid #e3e6f0;
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <!-- Navigation -->
+    <nav class="bg-gradient-to-r from-blue-600 to-blue-800 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-vote-yea text-2xl"></i>
+                    <span class="text-xl font-bold">VoteSys</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="#" id="D" class="px-3 py-2 hover:bg-blue-700 rounded-md transition">
+                        <i class="fas fa-home mr-1"></i> Home
+                    </a>
+                    <a href="results.html" id="D" class="px-3 py-2 hover:bg-blue-700 rounded-md transition">
+                        <i class="fas fa-poll mr-1"></i> Results
+                    </a>
+                    <a href="graph.html" id="D" class="px-3 py-2 hover:bg-blue-700 rounded-md transition">
+                        <i class="fas fa-chart-pie mr-1"></i> Graphs
+                    </a>
+
+                    <!-- Profile Dropdown -->
+                    <div class="dropdown relative ml-4">
+                        <button class="flex items-center space-x-2 focus:outline-none group" id="profileDropdownBtn">
+                            <img src="" alt="Profile" 
+                                class="w-8 h-8 md:w-10 md:h-10 rounded-full object-cover border-2 border-white shadow-sm" 
+                                id="profileImage" 
+                                data-profile-image="true"
+                                onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=U&background=4e73df&color=fff'">
+                            <span class="hidden md:inline-block text-white font-medium" id="userName">User</span>
+                            <span class="w-8 h-8 flex items-center justify-center rounded-full border-2 border-white hover:bg-blue-700 transition-colors ml-2">
+                                <i class="fas fa-bars text-white text-sm"></i>
+                            </span>
+                        </button>
+                        <div class="dropdown-menu hidden absolute right-0 mt-2 w-56 bg-white rounded-md shadow-lg py-1 z-50">
+                            <div class="px-4 py-3 border-b">
+                                <p class="text-sm font-medium text-gray-900 truncate" id="userEmail">Loading...</p>
+                                <p class="text-xs text-gray-500">Voter</p>
+                            </div>
+                            <div class="py-1">
+                                <a href="#" id="profileSettingsBtn" class="dropdown-item group">
+                                    <i class="fas fa-user-edit mr-2 text-gray-500 group-hover:text-blue-600"></i> Profile Settings
+                                </a>
+                                <a href="#" id="changePasswordBtn" class="dropdown-item group">
+                                    <i class="fas fa-key mr-2 text-gray-500 group-hover:text-blue-600"></i> Change Password
+                                </a>
+                            </div>
+                            <div class="border-t border-gray-100"></div>
+                            <div class="py-1">
+                                <a href="#" id="logoutBtn" class="dropdown-item group text-red-600 hover:bg-red-50">
+                                    <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-center mb-8">Voting System</h1>
+
+        <!-- Toggle View Buttons -->
+        <div class="flex justify-center mb-8 space-x-4">
+            <button id="cardViewBtn" class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition">
+                <i class="fas fa-th-large mr-2"></i>Card View
+            </button>
+            <button id="tableViewBtn"
+                class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition">
+                <i class="fas fa-table mr-2"></i>Table View
+            </button>
+            <button id="addNewBtn" class="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition">
+                <i class="fas fa-plus mr-2"></i>Add New
+            </button>
+            <a href="results.html"
+                class="px-4 py-2 bg-purple-500 text-white rounded-md hover:bg-purple-600 transition inline-flex items-center">
+                <i class="fas fa-chart-bar mr-2"></i>Show Results
+            </a>
+            <a href="graph.html"
+                class="px-4 py-2 bg-pink-500 text-white rounded-md hover:bg-pink-600 transition inline-flex items-center">
+                <i class="fas fa-chart-pie mr-2"></i>Graph
+            </a>
+        </div>
+
+        <!-- Card View -->
+        <div id="cardView" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            <!-- Cards will be dynamically inserted here by JavaScript -->
+        </div>
+
+        <!-- Table View -->
+        <div id="tableView" class="hidden overflow-x-auto mb-12">
+            <table class="min-w-full bg-white rounded-lg overflow-hidden">
+                <thead class="bg-gray-800 text-white">
+                    <tr>
+                        <th class="py-3 px-4 text-left">Image</th>
+                        <th class="py-3 px-4 text-left">Name</th>
+                        <th class="py-3 px-4 text-left">Age</th>
+                        <th class="py-3 px-4 text-left">Gender</th>
+                        <th class="py-3 px-4 text-left">Votes</th>
+                        <th class="py-3 px-4 text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody" class="divide-y divide-gray-200">
+                    <!-- Table rows will be dynamically inserted here by JavaScript -->
+                    <tr class="hover:bg-gray-50">
+                        <td class="py-3 px-4">
+                            <img src="https://via.placeholder.com/50" alt="Profile"
+                                class="h-10 w-10 rounded-full object-cover">
+                        </td>
+                        <td class="py-3 px-4">John Doe</td>
+                        <td class="py-3 px-4">28</td>
+                        <td class="py-3 px-4">Male</td>
+                        <td class="py-3 px-4">124</td>
+                        <td class="py-3 px-4">
+                            <div class="flex justify-center space-x-2">
+                                <button class="action-btn bg-green-100 text-green-600 hover:bg-green-200" title="Vote">
+                                    <i class="fas fa-vote-yea"></i>
+                                </button>
+                                <button class="action-btn bg-blue-100 text-blue-600 hover:bg-blue-200" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn bg-red-100 text-red-600 hover:bg-red-200" title="Delete">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                                <button class="action-btn bg-purple-100 text-purple-600 hover:bg-purple-200"
+                                    title="Change Image">
+                                    <i class="fas fa-image"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Add/Edit Modal -->
+        <div id="userModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+            <div class="bg-white rounded-lg p-6 w-full max-w-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-semibold" id="modalTitle">Add New User</h3>
+                    <button id="closeModal"
+                        class="text-2xl font-bold text-gray-600 hover:text-gray-800 focus:outline-none">&times;</button>
+                </div>
+                <form id="userForm">
+                    <input type="hidden" id="userId">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="name">Name</label>
+                        <input type="text" id="name" class="w-full px-3 py-2 border rounded-md" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="age">Age</label>
+                        <input type="number" id="age" min="1" class="w-full px-3 py-2 border rounded-md" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2">Gender</label>
+                        <div class="flex space-x-4">
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="gender" value="Male" class="form-radio" checked>
+                                <span class="ml-2">Male</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="gender" value="Female" class="form-radio">
+                                <span class="ml-2">Female</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="gender" value="Other" class="form-radio">
+                                <span class="ml-2">Other</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="image">Profile Image</label>
+                        <input type="file" id="image" accept="image/*" class="w-full px-3 py-2 border rounded-md">
+                        <p class="text-xs text-gray-500 mt-1">Accepted formats: JPG, PNG, GIF</p>
+                        <div id="imagePreview" class="mt-2 hidden">
+                            <img id="previewImage" src="#" alt="Preview" class="h-24 w-24 object-cover rounded-md">
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" id="cancelBtn"
+                            class="px-4 py-2 border rounded-md hover:bg-gray-100">Cancel</button>
+                        <button type="submit"
+                            class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Image Upload Modal -->
+        <div id="imageModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+            <div class="bg-white rounded-lg p-6 w-full max-w-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-semibold">Change Image</h3>
+                    <button id="closeImageModal">&times;</button>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2" for="newImage">Upload New Image</label>
+                    <input type="file" id="newImage" accept="image/*" class="w-full px-3 py-2 border rounded-md">
+                    <p class="text-xs text-gray-500 mt-1">Accepted formats: JPG, PNG, GIF</p>
+                    <div id="newImagePreview" class="mt-2 hidden">
+                        <img id="newPreviewImage" src="#" alt="Preview"
+                            class="h-32 w-32 object-cover rounded-md mx-auto">
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button type="button" id="cancelImageBtn"
+                        class="px-4 py-2 border rounded-md hover:bg-gray-100">Cancel</button>
+                    <button type="button" id="saveImageBtn"
+                        class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div id="resultsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-xl p-6 w-full max-w-5xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h3 class="text-2xl font-bold text-gray-800">Voting Results Dashboard</h3>
+                    <p class="text-gray-500 text-sm">Detailed statistics and analytics</p>
+                </div>
+                <button id="closeResultsModal" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-xl border border-blue-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-blue-800">Total Votes</p>
+                            <p id="totalVotes" class="text-2xl font-bold text-blue-600">0</p>
+                        </div>
+                        <div class="p-3 bg-blue-100 rounded-lg">
+                            <i class="fas fa-vote-yea text-blue-500 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-xs text-blue-600">
+                        <i class="fas fa-arrow-up mr-1"></i> <span id="votesChange">0%</span> from last period
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-green-50 to-green-100 p-4 rounded-xl border border-green-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-green-800">Leading Candidate</p>
+                            <p id="mostVoted" class="text-xl font-semibold text-green-700 truncate">-</p>
+                            <p id="mostVotedVotes" class="text-sm text-green-600">0 votes</p>
+                        </div>
+                        <div class="p-3 bg-green-100 rounded-lg">
+                            <i class="fas fa-trophy text-green-500 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-xl border border-purple-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-purple-800">Participation</p>
+                            <p id="participation" class="text-2xl font-bold text-purple-600">0%</p>
+                        </div>
+                        <div class="p-3 bg-purple-100 rounded-lg">
+                            <i class="fas fa-users text-purple-500 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <div class="w-full bg-purple-200 rounded-full h-2">
+                            <div id="participationBar" class="bg-purple-500 h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-amber-50 to-amber-100 p-4 rounded-xl border border-amber-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-amber-800">Active Voters</p>
+                            <p id="activeVoters" class="text-2xl font-bold text-amber-600">0</p>
+                        </div>
+                        <div class="p-3 bg-amber-100 rounded-lg">
+                            <i class="fas fa-user-check text-amber-500 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-xs text-amber-600">
+                        <span id="votersChange">0%</span> of total users
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <!-- Results Chart -->
+                <div class="lg:col-span-2 bg-white border border-gray-200 rounded-xl p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="font-semibold text-gray-800">Vote Distribution</h4>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 text-xs bg-blue-100 text-blue-600 rounded-full">All</button>
+                            <button class="px-3 py-1 text-xs text-gray-500 hover:bg-gray-100 rounded-full">This
+                                Week</button>
+                            <button class="px-3 py-1 text-xs text-gray-500 hover:bg-gray-100 rounded-full">This
+                                Month</button>
+                        </div>
+                    </div>
+                    <div id="resultsBody" class="space-y-4">
+                        <!-- Results will be inserted here by JavaScript -->
+                        <div class="text-center py-8 text-gray-400">
+                            <i class="fas fa-chart-pie text-4xl mb-2"></i>
+                            <p>Loading voting data...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leaderboard -->
+                <div class="bg-white border border-gray-200 rounded-xl p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="font-semibold text-gray-800">Top Candidates</h4>
+                        <span class="text-sm text-blue-500">View All</span>
+                    </div>
+                    <div id="leaderboard" class="space-y-3">
+                        <!-- Leaderboard will be inserted here by JavaScript -->
+                        <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                            <div
+                                class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 font-medium mr-3">
+                                1</div>
+                            <div class="flex-1 min-w-0">
+                                <p class="font-medium text-gray-800 truncate">Loading...</p>
+                                <div class="w-full bg-gray-200 rounded-full h-1.5 mt-1">
+                                    <div class="bg-blue-500 h-1.5 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="ml-2 text-sm font-medium text-gray-700">0%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white border border-gray-200 rounded-xl p-4">
+                    <h4 class="font-semibold text-gray-800 mb-3">Voting Activity</h4>
+                    <div class="h-40 flex items-center justify-center text-gray-400">
+                        <div class="text-center">
+                            <i class="fas fa-chart-line text-3xl mb-2"></i>
+                            <p>Voting activity chart will appear here</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white border border-gray-200 rounded-xl p-4">
+                    <h4 class="font-semibold text-gray-800 mb-3">Demographics</h4>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="w-full">
+                            <p class="text-sm font-medium text-gray-600 mb-2 text-center">By Gender</p>
+                            <div class="relative h-40">
+                                <canvas id="genderChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="w-full">
+                            <p class="text-sm font-medium text-gray-600 mb-2 text-center">By Age Group</p>
+                            <div class="relative h-40">
+                                <canvas id="ageChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mt-6 pt-6 border-t border-gray-200">
+                <div class="text-sm text-gray-500">
+                    <i class="far fa-clock mr-1"></i> Last updated: <span id="lastUpdated">Just now</span>
+                </div>
+                <div class="flex space-x-3">
+                    <button
+                        class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i class="fas fa-download mr-2"></i> Export
+                    </button>
+                    <button id="closeResultsBtn"
+                        class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                        <i class="fas fa-times mr-2"></i> Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Settings Modal -->
+    <div class="modal-overlay fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden"
+        id="profileSettingsModal">
+        <div class="modal-content bg-white rounded-lg p-6 w-full max-w-md relative">
+            <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 focus:outline-none"
+                id="closeProfileSettingsModal">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            <div class="mb-6">
+                <h3 class="text-xl font-semibold">Profile Settings</h3>
+            </div>
+            <form id="profileSettingsForm">
+                <div class="text-center mb-6">
+                    <div class="relative inline-block group">
+                        <img src="" alt="Profile"
+                            class="w-32 h-32 rounded-full object-cover border-4 border-white shadow-md"
+                            id="profileImagePreview">
+                        <label for="profileImageInput"
+                            class="absolute bottom-0 right-0 bg-blue-600 text-white p-2 rounded-full cursor-pointer hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-camera"></i>
+                            <input type="file" id="profileImageInput" accept="image/*" class="hidden">
+                        </label>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-2">Click on the camera icon to change your profile picture</p>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2" for="fullName">Full Name</label>
+                    <input type="text" id="fullName" name="fullName" class="w-full px-3 py-2 border rounded-md" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2" for="email">Email Address</label>
+                    <input type="email" id="email" class="w-full px-3 py-2 border rounded-md bg-gray-100" disabled>
+                    <p class="text-xs text-gray-500 mt-1">Contact admin to change your email</p>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Account Type</label>
+                    <div class="px-3 py-2 bg-gray-100 rounded-md">
+                        <span class="text-gray-700">Voter</span>
+                        <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full ml-2">Active</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
+                        id="cancelProfileSettings">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal fade fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden"
+        id="changePasswordModal">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-semibold">Change Password</h3>
+                <button class="text-gray-500 hover:text-gray-700" id="closeChangePasswordModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="changePasswordForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2" for="currentPassword">Current Password</label>
+                    <div class="relative">
+                        <input type="password" id="currentPassword" class="w-full px-3 py-2 border rounded-md" required>
+                        <button type="button"
+                            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 toggle-password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2" for="newPassword">New Password</label>
+                    <div class="relative">
+                        <input type="password" id="newPassword" class="w-full px-3 py-2 border rounded-md" minlength="6"
+                            required>
+                        <button type="button"
+                            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 toggle-password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Must be at least 6 characters long</p>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 mb-2" for="confirmNewPassword">Confirm New Password</label>
+                    <div class="relative">
+                        <input type="password" id="confirmNewPassword" class="w-full px-3 py-2 border rounded-md"
+                            required>
+                        <button type="button"
+                            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 toggle-password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button type="button" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
+                        id="cancelChangePassword">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                        Update Password
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        // Check if user is logged in
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize modals
+            const modals = {
+                profileSettings: {
+                    element: document.getElementById('profileSettingsModal'),
+                    openBtn: document.getElementById('profileSettingsBtn'),
+                    closeBtn: document.getElementById('closeProfileSettingsModal'),
+                    cancelBtn: document.getElementById('cancelProfileSettings')
+                },
+                changePassword: {
+                    element: document.getElementById('changePasswordModal'),
+                    openBtns: document.querySelectorAll('[data-bs-target="#changePasswordModal"]'),
+                    closeBtn: document.getElementById('closeChangePasswordModal'),
+                    cancelBtn: document.getElementById('cancelChangePassword')
+                }
+            };
+
+            // Initialize user data
+            let currentUser = JSON.parse(localStorage.getItem('currentUser')) || {
+                name: 'John Doe',
+                email: 'john.doe@example.com',
+                avatar: 'https://ui-avatars.com/api/?name=John+Doe&background=4e73df&color=fff',
+                role: 'Voter'
+            };
+
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Save user data to localStorage
+            function saveUserData() {
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                updateUI();
+            }
+
+            // Update UI with current user data
+            function updateUI() {
+                document.getElementById('userName').textContent = currentUser.name || 'User';
+                document.getElementById('userEmail').textContent = currentUser.email || '';
+
+                // Update all profile images
+                document.querySelectorAll('#profileImage, #profileImagePreview').forEach(img => {
+                    img.src = currentUser.avatar;
+                    img.alt = currentUser.name || 'Profile';
+                });
+
+                // Update form fields
+                document.getElementById('fullName').value = currentUser.name || '';
+                document.getElementById('email').value = currentUser.email || '';
+            }
+
+            // Initialize modals with proper event delegation
+            function initModal(modal) {
+                // Open modal
+                const openModalHandler = (e) => {
+                    if (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                    openModal(modal.element);
+                };
+
+                // Close modal handler
+                const closeModalHandler = (e) => {
+                    if (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                    closeModal(modal.element);
+                };
+
+                // Set up open handlers
+                if (modal.openBtn) {
+                    modal.openBtn.removeEventListener('click', openModalHandler);
+                    modal.openBtn.addEventListener('click', openModalHandler);
+                } else if (modal.openBtns) {
+                    modal.openBtns.forEach(btn => {
+                        btn.removeEventListener('click', openModalHandler);
+                        btn.addEventListener('click', openModalHandler);
+                    });
+                }
+
+                // Set up close handlers
+                [modal.closeBtn, modal.cancelBtn].forEach(btn => {
+                    if (btn) {
+                        btn.removeEventListener('click', closeModalHandler);
+                        btn.addEventListener('click', closeModalHandler);
+                    }
+                });
+
+                // Handle clicks inside modal content (prevent closing when clicking inside)
+                const modalContent = modal.element.querySelector('.modal-content');
+                if (modalContent) {
+                    modalContent.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                    });
+                }
+
+                // Close when clicking on overlay (outside modal)
+                modal.element.removeEventListener('click', closeModalHandler);
+                modal.element.addEventListener('click', (e) => {
+                    if (e.target === modal.element) {
+                        closeModalHandler(e);
+                    }
+                });
+
+                // Close with Escape key
+                const handleEscape = (e) => {
+                    if (e.key === 'Escape' && !modal.element.classList.contains('hidden')) {
+                        closeModalHandler(e);
+                    }
+                };
+
+                // Clean up previous listeners and add new ones
+                document.removeEventListener('keydown', handleEscape);
+                document.addEventListener('keydown', handleEscape);
+
+                // Store references for cleanup
+                modal._handlers = {
+                    open: openModalHandler,
+                    close: closeModalHandler,
+                    escape: handleEscape
+                };
+            }
+
+            function openModal(modal) {
+                // Prevent body scroll when modal is open
+                document.body.style.overflow = 'hidden';
+                // Add a class to body to handle modal open state
+                document.body.classList.add('modal-open');
+                // Show the modal
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                // Focus the first focusable element in the modal
+                const focusable = modal.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+                if (focusable) {
+                    focusable.focus();
+                }
+            }
+
+            // Function to completely reset the form and template
+            function resetFormAndTemplate(formId) {
+                const form = document.getElementById(formId);
+                if (!form) return;
+
+                // Create a temporary form to reset file inputs properly
+                const tempForm = document.createElement('form');
+                tempForm.id = 'tempResetForm';
+                document.body.appendChild(tempForm);
+
+                try {
+                    // Reset the form
+                    form.reset();
+
+                    // Clear any file inputs
+                    const fileInputs = form.querySelectorAll('input[type="file"]');
+                    fileInputs.forEach(input => {
+                        // Create a new file input to replace the old one
+                        const newInput = input.cloneNode(false);
+                        newInput.value = '';
+                        input.parentNode.replaceChild(newInput, input);
+
+                        // Reattach event listeners if they exist
+                        if (formId === 'profileSettingsForm' && newInput.id === 'profileImageInput') {
+                            newInput.addEventListener('change', handleProfileImageUpload);
+                        }
+                    });
+
+                    // Clear any custom previews
+                    if (formId === 'profileSettingsForm') {
+                        const preview = document.getElementById('profileImagePreview');
+                        if (preview) {
+                            // Reset to current user's avatar or default
+                            const defaultAvatar = currentUser?.avatar ||
+                                `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser?.name || 'User')}&background=4e73df&color=fff`;
+                            preview.src = defaultAvatar;
+                            preview.alt = currentUser?.name || 'Profile';
+
+                            // Also update the main profile image if it exists
+                            const mainProfileImg = document.getElementById('profileImage');
+                            if (mainProfileImg) {
+                                mainProfileImg.src = defaultAvatar;
+                                mainProfileImg.alt = currentUser?.name || 'Profile';
+                            }
+                        }
+                    }
+
+                    // Clear any validation messages
+                    const validationMessages = form.querySelectorAll('.validation-message, .error-message, .success-message');
+                    validationMessages.forEach(msg => msg.remove());
+
+                    // Remove any error states
+                    const errorInputs = form.querySelectorAll('.border-red-500, .is-invalid');
+                    errorInputs.forEach(input => {
+                        input.classList.remove('border-red-500', 'is-invalid');
+                    });
+
+                    // Reset any custom form state
+                    if (formId === 'profileSettingsForm') {
+                        // Reset to current user data
+                        const nameInput = document.getElementById('fullName');
+                        const emailInput = document.getElementById('email');
+
+                        if (nameInput) nameInput.value = currentUser?.name || '';
+                        if (emailInput) emailInput.value = currentUser?.email || '';
+
+                        // Reset any other custom form elements here
+                        const customSelects = form.querySelectorAll('.custom-select');
+                        customSelects.forEach(select => {
+                            select.value = select.querySelector('option[selected]')?.value || '';
+                        });
+                    }
+
+                    // Force a reflow to ensure all changes are applied
+                    void form.offsetHeight;
+
+                } finally {
+                    // Clean up the temporary form
+                    if (document.body.contains(tempForm)) {
+                        document.body.removeChild(tempForm);
+                    }
+                }
+
+                // Dispatch a custom event in case other scripts need to know the form was reset
+                form.dispatchEvent(new Event('formReset', { bubbles: true }));
+
+                return true;
+            }
+
+            function closeModal(modal) {
+                if (!modal) return;
+
+                // If already closing, do nothing
+                if (modal.classList.contains('closing')) return;
+
+                // Add closing class for any exit animations
+                modal.classList.add('closing');
+
+                // Store the currently focused element inside the modal
+                const focusedElement = document.activeElement;
+
+                // Wait for any animations to complete
+                setTimeout(() => {
+                    try {
+                        // Hide the modal
+                        modal.classList.remove('flex');
+                        modal.classList.add('hidden');
+                        modal.classList.remove('closing');
+
+                        // Restore body scroll
+                        document.body.style.overflow = '';
+                        document.body.classList.remove('modal-open');
+
+                        // Reset forms when closing
+                        if (modal.id === 'profileSettingsModal') {
+                            // Reset the form to current user data
+                            resetFormAndTemplate('profileSettingsForm');
+
+                            // Clear any file input previews
+                            const fileInput = document.getElementById('profileImageInput');
+                            if (fileInput) {
+                                fileInput.value = '';
+
+                                // Reset the preview to current user's avatar
+                                const preview = document.getElementById('profileImagePreview');
+                                if (preview && currentUser?.avatar) {
+                                    preview.src = currentUser.avatar;
+                                    preview.alt = currentUser.name || 'Profile';
+                                }
+                            }
+
+                            // Update UI with current user data
+                            updateUI();
+                        } else if (modal.id === 'changePasswordModal') {
+                            resetFormAndTemplate('changePasswordForm');
+                        }
+
+                        // Return focus to the element that opened the modal
+                        const triggerElement = modal.getAttribute('data-trigger-element');
+                        const elementToFocus = triggerElement
+                            ? document.querySelector(`[data-modal-target="${triggerElement}"]`)
+                            : document.querySelector(`[data-modal-target="#${modal.id}"]`);
+
+                        if (elementToFocus) {
+                            elementToFocus.focus();
+                        } else if (focusedElement && focusedElement.hasAttribute('data-modal-target')) {
+                            focusedElement.focus();
+                        }
+
+                        // Dispatch closed event
+                        modal.dispatchEvent(new Event('modal-closed', { bubbles: true }));
+
+                    } catch (error) {
+                        console.error('Error closing modal:', error);
+                        // Ensure modal is hidden even if there's an error
+                        modal.classList.remove('flex', 'closing');
+                        modal.classList.add('hidden');
+                        document.body.style.overflow = '';
+                        document.body.classList.remove('modal-open');
+                    }
+                }, 50);
+            }
+
+            // Initialize all modals with proper cleanup
+            function initializeModals() {
+                // Clean up any existing modals first
+                Object.values(modals).forEach(modal => {
+                    if (modal._handlers) {
+                        // Remove existing event listeners
+                        if (modal.openBtn) {
+                            modal.openBtn.removeEventListener('click', modal._handlers.open);
+                        } else if (modal.openBtns) {
+                            modal.openBtns.forEach(btn => {
+                                btn.removeEventListener('click', modal._handlers.open);
+                            });
+                        }
+
+                        [modal.closeBtn, modal.cancelBtn].forEach(btn => {
+                            if (btn) btn.removeEventListener('click', modal._handlers.close);
+                        });
+
+                        document.removeEventListener('keydown', modal._handlers.escape);
+                        modal.element.removeEventListener('click', modal._handlers.close);
+                    }
+
+                    // Initialize the modal with fresh handlers
+                    initModal(modal);
+                });
+
+                // Update UI with current user data
+                updateUI();
+            }
+
+            // Initialize modals when the DOM is fully loaded
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initializeModals);
+            } else {
+                initializeModals();
+            }
+
+            // Update UI with user data
+            if (currentUser) {
+                document.getElementById('userName').textContent = currentUser.name || 'User';
+                document.getElementById('userEmail').textContent = currentUser.email || '';
+                if (currentUser.avatar) {
+                    document.getElementById('profileImage').src = currentUser.avatar;
+                }
+            }
+
+            // Handle profile image upload
+            const profileImageInput = document.getElementById('profileImageInput');
+            const profileImagePreview = document.getElementById('profileImagePreview');
+
+            profileImageInput.addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                // Validate file type
+                const validImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                if (!validImageTypes.includes(file.type)) {
+                    alert('Please select a valid image file (JPEG, PNG, GIF, or WebP)');
+                    return;
+                }
+
+                // Validate file size (2MB max)
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('Image size should be less than 2MB');
+                    return;
+                }
+
+                // Show loading state
+                const originalButtonHTML = profileImagePreview.nextElementSibling.innerHTML;
+                profileImagePreview.nextElementSibling.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    // Update the preview image
+                    profileImagePreview.src = e.target.result;
+
+                    // Update the current user's avatar
+                    currentUser.avatar = e.target.result;
+
+                    // Save to localStorage
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+                    // Update all profile images in the UI
+                    document.querySelectorAll('#profileImage').forEach(img => {
+                        img.src = e.target.result;
+                    });
+
+                    // Restore the button
+                    profileImagePreview.nextElementSibling.innerHTML = originalButtonHTML;
+
+                    // Show success message
+                    const successAlert = document.createElement('div');
+                    successAlert.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+                    successAlert.textContent = 'Profile picture updated successfully!';
+                    document.body.appendChild(successAlert);
+
+                    // Remove the success message after 3 seconds
+                    setTimeout(() => {
+                        successAlert.remove();
+                    }, 3000);
+                };
+
+                reader.onerror = function () {
+                    alert('Error reading the image file. Please try again.');
+                    profileImagePreview.nextElementSibling.innerHTML = originalButtonHTML;
+                };
+
+                // Read the image file
+                reader.readAsDataURL(file);
+            });
+
+            // Handle profile settings form submission
+            document.getElementById('profileSettingsForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                // Update user data
+                const newName = document.getElementById('fullName').value.trim();
+                if (!newName) {
+                    alert('Please enter a valid name');
+                    return;
+                }
+
+                // Update the current user object
+                currentUser.name = newName;
+
+                // Save to localStorage
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+                // Update all instances of the user's name and image in the UI
+                updateUserProfileUI();
+
+                // Get the modal element
+                const modal = document.getElementById('profileSettingsModal');
+
+                // Close the modal first to ensure it closes even if there's an error with the alert
+                closeModal(modal);
+
+                // Show success message after a small delay to ensure modal is closed
+                setTimeout(() => {
+                    const successAlert = document.createElement('div');
+                    successAlert.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-all duration-300 transform translate-x-0';
+                    successAlert.style.transition = 'all 0.3s ease-in-out';
+                    successAlert.textContent = 'Profile updated successfully! Redirecting...';
+                    document.body.appendChild(successAlert);
+
+                    // Trigger reflow to ensure the initial state is applied
+                    void successAlert.offsetWidth;
+
+                    // Animate in
+                    requestAnimationFrame(() => {
+                        successAlert.style.transform = 'translateY(0)';
+                    });
+
+                    // Redirect to home page after a short delay
+                    setTimeout(() => {
+                        // Animate out
+                        successAlert.style.transform = 'translateY(-100px)';
+                        successAlert.style.opacity = '0';
+
+                        // Redirect after the animation completes
+                        setTimeout(() => {
+                            // You can change this URL to wherever you want to redirect
+                            window.location.href = 'index.html';
+                        }, 300);
+                    }, 3000);
+                }, 100);
+            });
+
+            // Function to update user profile UI elements
+            function updateUserProfileUI() {
+                // Update the profile dropdown
+                const userNameElements = document.querySelectorAll('#userName');
+                const userEmailElements = document.querySelectorAll('#userEmail');
+                const profileImages = document.querySelectorAll('#profileImage, #profileImagePreview');
+
+                userNameElements.forEach(el => {
+                    el.textContent = currentUser.name || 'User';
+                });
+
+                userEmailElements.forEach(el => {
+                    el.textContent = currentUser.email || '';
+                });
+
+                profileImages.forEach(img => {
+                    img.src = currentUser.avatar;
+                    img.alt = currentUser.name || 'Profile';
+                });
+            }
+
+            // Handle profile settings button click
+            const profileSettingsBtn = document.getElementById('profileSettingsBtn');
+            const profileSettingsModal = document.getElementById('profileSettingsModal');
+            const closeProfileSettingsBtn = document.getElementById('closeProfileSettingsModal');
+            const cancelProfileSettingsBtn = document.getElementById('cancelProfileSettings');
+
+            if (profileSettingsBtn) {
+                profileSettingsBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    profileSettingsModal.classList.remove('hidden');
+                    // Set current values in the form
+                    const fullNameInput = document.getElementById('fullName');
+                    if (fullNameInput && currentUser) {
+                        fullNameInput.value = currentUser.name || '';
+                    }
+                    // Set focus on the first input field
+                    if (fullNameInput) {
+                        setTimeout(() => {
+                            fullNameInput.focus();
+                        }, 100);
+                    }
+                });
+            }
+
+            // Close modal when clicking the close button
+            if (closeProfileSettingsBtn) {
+                closeProfileSettingsBtn.addEventListener('click', function () {
+                    profileSettingsModal.classList.add('hidden');
+                });
+            }
+
+            // Close modal when clicking cancel button
+            if (cancelProfileSettingsBtn) {
+                cancelProfileSettingsBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    profileSettingsModal.classList.add('hidden');
+                });
+            }
+
+            // Close modal when clicking outside the modal content
+            profileSettingsModal.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.add('hidden');
+                }
+            });
+
+            // Toggle password visibility
+            document.querySelectorAll('.toggle-password').forEach(button => {
+                button.addEventListener('click', function () {
+                    const input = this.previousElementSibling || this.parentElement.previousElementSibling;
+                    const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                    input.setAttribute('type', type);
+                    this.querySelector('i').classList.toggle('fa-eye');
+                    this.querySelector('i').classList.toggle('fa-eye-slash');
+                });
+            });
+
+            // Logout functionality is now handled directly in the HTML onclick event
+
+            // Change password modal
+            const changePasswordModal = document.getElementById('changePasswordModal');
+            const closeChangePasswordModal = document.getElementById('closeChangePasswordModal');
+            const cancelChangePassword = document.getElementById('cancelChangePassword');
+            const changePasswordBtns = document.querySelectorAll('[data-bs-target="#changePasswordModal"]');
+
+            function openChangePasswordModal() {
+                changePasswordModal.classList.remove('hidden');
+                changePasswordModal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal() {
+                changePasswordModal.classList.remove('flex');
+                changePasswordModal.classList.add('hidden');
+                document.body.style.overflow = '';
+                document.getElementById('changePasswordForm').reset();
+            }
+
+            changePasswordBtns.forEach(btn => {
+                btn.addEventListener('click', openChangePasswordModal);
+            });
+
+            closeChangePasswordModal.addEventListener('click', closeModal);
+            cancelChangePassword.addEventListener('click', closeModal);
+
+            // Close modal when clicking outside
+            changePasswordModal.addEventListener('click', function (e) {
+                if (e.target === changePasswordModal) {
+                    closeModal();
+                }
+            });
+
+            // Handle change password form submission
+            document.getElementById('changePasswordForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                const currentPassword = document.getElementById('currentPassword').value;
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+
+                if (newPassword !== confirmNewPassword) {
+                    alert('New passwords do not match');
+                    return;
+                }
+
+                if (newPassword.length < 6) {
+                    alert('Password must be at least 6 characters long');
+                    return;
+                }
+
+                // In a real app, you would send this to your backend
+                console.log('Changing password...');
+                alert('Password changed successfully!');
+                closeModal();
+            });
+
+            // Prevent form submission on Enter key
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type === 'password') {
+                    e.preventDefault();
+                }
+            });
+
+            // Close modal with Escape key
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && changePasswordModal.classList.contains('flex')) {
+                    closeModal();
+                }
+            });
+
+            // connect to index.html //
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user) window.location.href = 'index.html';
+            document.getElementById('welcome').textContent = `Hi, ${user.first_name}!`;
+
+
+        });
+        
+
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/nav.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/script.js"></script>
+</body>
+
+</html>

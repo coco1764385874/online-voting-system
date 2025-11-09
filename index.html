@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Voting System</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link href="css/style.css" rel="stylesheet">
+    <link rel="shortcut icon" href="/images/1.png" type="image/x-icon">
+    <style>
+        :root {
+            --primary-color: #3256c2;
+            --secondary-color: #0a3dd6;
+            --accent-color: #f6c23e;
+            --dark-color: #5a5c69;
+            --light-color: #f8f9fc;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--light-color);
+        }
+
+        .navbar {
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)) !important;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+
+        .btn-login {
+            background-color: white;
+            color: rgb(16, 67, 154);
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            border-radius: 10rem;
+            transition: all 0.3s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+
+        .hero-section {
+            height: 210vh;
+            padding: 8rem 0 6rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            margin-top: 56px;
+            /* Height of navbar */
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+            height: 100%;
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(78, 115, 223, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        /* Modal Styles */
+        .modal-content {
+            border: none;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 1.5rem;
+        }
+
+        .nav-tabs {
+            border: none;
+            width: 100%;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            position: relative;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: white;
+            background: none;
+            border: none;
+        }
+
+        .nav-tabs .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid var(--primary-color);
+        }
+
+        .form-control:focus {
+            border-color: #bac8f3;
+            box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 0.5rem 1.5rem;
+            border-radius: 10rem;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-vote-yea me-2"></i>VoteSys
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact</a>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <button class="btn btn-login mt-1" data-bs-toggle="modal" data-bs-target="#authModal">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login / Register
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero-section position-relative overflow-hidden">
+        <!-- Animated Background Elements -->
+        <div class="hero-shape-1"></div>
+        <div class="hero-shape-2"></div>
+        <div class="hero-shape-3"></div>
+        <div class="hero-particles" id="particles-js"></div>
+
+        <div class="container position-relative z-2">
+            <div class="row align-items-center min-vh-100 py-8">
+                <div class="col-lg-6 mb-5 mb-lg-0">
+                    <!-- Badge with Animation -->
+                    <div class="d-inline-block position-relative mb-4">
+                        <span class="badge bg-primary-soft text-primary px-4 py-2 rounded-pill fw-semibold badge-pulse">
+                            <i class="fas fa-shield-alt me-2"></i>Secure & Reliable
+                        </span>
+                        <span class="pulse-dot"></span>
+                    </div>
+
+                    <!-- Main Heading with Gradient Text -->
+                    <h1 class="display-3 fw-bold mb-4 hero-heading" data-aos="fade-up">
+                        Modern Online
+                        <span class="text-gradient">Voting Platform</span>
+                    </h1>
+
+                    <!-- Description -->
+                    <p class="lead text-muted mb-5 hero-description" data-aos="fade-up" data-aos-delay="100">
+                        Experience the future of secure and transparent digital elections.
+                        Our platform ensures every vote counts with military-grade security
+                        and real-time results.
+                    </p>
+
+                    <!-- CTA Buttons -->
+                    <div class="d-flex flex-wrap gap-3 hero-buttons" data-aos="fade-up" data-aos-delay="200">
+                        <button class="btn btn-primary btn-halay btn-lg px-5 py-3 fw-semibold" data-bs-toggle="modal"
+                            data-bs-target="#authModal">
+                            <span class="d-flex align-items-center">
+                                Get Started
+                                <i class="fas fa-arrow-right ms-2 transition-all"></i>
+                            </span>
+                        </button>
+                        <a href="#features" class="btn btn-outline-primary btn-halay btn-lg px-4 py-3 fw-semibold">
+                            <i class="fas fa-play-circle me-2"></i>How It Works
+                        </a>
+                    </div>
+
+                    <!-- Trust Badges -->
+                    <div class="trust-section mt-5" data-aos="fade-up" data-aos-delay="300">
+                        <div class="d-flex flex-wrap align-items-center gap-4">
+                            <div class="trust-badge">
+                                <i class="fas fa-shield-check text-success me-2"></i>
+                                <span>Bank-level Security</span>
+                            </div>
+                            <div class="trust-badge">
+                                <i class="fas fa-lock text-primary me-2"></i>
+                                <span>End-to-End Encryption</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center mt-4">
+                            <div class="avatar-group me-3">
+                                <img src="https://randomuser.me/api/portraits/women/42.jpg" class="avatar" alt="User"
+                                    data-bs-toggle="tooltip" title="Sarah M.">
+                                <img src="https://randomuser.me/api/portraits/men/32.jpg" class="avatar" alt="User"
+                                    data-bs-toggle="tooltip" title="John D.">
+                                <img src="https://randomuser.me/api/portraits/women/28.jpg" class="avatar" alt="User"
+                                    data-bs-toggle="tooltip" title="Emma W.">
+                                <div class="avatar-more">+1.2K</div>
+                            </div>
+                            <div class="trust-text">
+                                <p class="mb-0 small">Trusted by <span class="fw-bold counter"
+                                        data-target="10000">0</span>+ users worldwide</p>
+                                <div class="stars">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star-half-alt text-warning"></i>
+                                    <span class="ms-2">4.8/5.0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Image/Illustration -->
+                <div class="col-lg-6" data-aos="fade-left" data-aos-delay="300">
+                    <div class="hero-image-container position-relative">
+                        <div class="hero-main-image">
+                            <img src="https://img.freepik.com/free-vector/secure-voting-concept-illustration_114360-1618.jpg"
+                                alt="Secure Voting" class="img-fluid rounded-4 shadow-lg">
+                        </div>
+                        <div class="floating-card card-1">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <span>100% Secure</span>
+                        </div>
+                        <div class="floating-card card-2">
+                            <i class="fas fa-bolt text-warning me-2"></i>
+                            <span>Fast Results</span>
+                        </div>
+                        <div class="floating-card card-3">
+                            <i class="fas fa-user-shield text-primary me-2"></i>
+                            <span>Verified Identity</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="row stats-bar mt-8" data-aos="fade-up" data-aos-delay="400">
+                <div class="col-md-3 col-6 mb-4 mb-md-0">
+                    <div class="stat-item text-center">
+                        <div class="stat-number counter" data-target="150">0</div>
+                        <div class="stat-label">Elections</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-vote-yea"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4 mb-md-0">
+                    <div class="stat-item text-center">
+                        <div class="stat-number counter" data-target="1.5">0</div>
+                        <div class="stat-label">Million Votes</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-item text-center">
+                        <div class="stat-number counter" data-target="99.9">0</div>
+                        <div class="stat-label">Uptime</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-server"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-item text-center">
+                        <div class="stat-number counter" data-target="24">0</div>
+                        <div class="stat-label">Support</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+        </div>
+        <div class="wave-shape">
+            <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M0 60L60 50C120 40 240 20 360 20C480 20 600 40 720 50C840 60 960 60 1080 50C1200 40 1320 20 1380 10L1440 0V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0V60Z"
+                    fill="white" />
+            </svg>
+        </div>
+    </header>
+
+    <!-- Features Section -->
+    <section id="features" class="py-5 bg-light">
+        <div class="container py-5">
+            <div class="text-center mb-5">
+                <span class="badge bg-primary-soft text-primary mb-3">Features</span>
+                <h2 class="fw-bold display-5 mb-3">Powerful Features for Secure Voting</h2>
+                <p class="lead text-muted w-lg-50 mx-auto">Our platform is packed with everything you need to run
+                    successful and secure elections</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Feature 1 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon bg-primary-soft text-primary">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h4 class="fw-bold mt-4 mb-3">Military-Grade Security</h4>
+                        <p class="text-muted">End-to-end encryption, multi-factor authentication, and blockchain
+                            technology ensure your votes are completely secure and tamper-proof.</p>
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check-circle text-success me-2"></i>256-bit SSL encryption</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Biometric verification</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Audit trail</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon bg-success-soft text-success">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h4 class="fw-bold mt-4 mb-3">Mobile-Optimized</h4>
+                        <p class="text-muted">Cast your vote from any device with our fully responsive design that works
+                            perfectly on smartphones, tablets, and desktops.</p>
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Progressive Web App</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Offline capabilities</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Touch-friendly interface</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon bg-info-soft text-info">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4 class="fw-bold mt-4 mb-3">Real-time Analytics</h4>
+                        <p class="text-muted">Get instant insights with our comprehensive dashboard showing live
+                            results, voter turnout, and detailed analytics.</p>
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Live result updates</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Exportable reports</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Custom dashboards</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon bg-warning-soft text-warning">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <h4 class="fw-bold mt-4 mb-3">Voter Authentication</h4>
+                        <p class="text-muted">Advanced identity verification ensures only eligible voters can
+                            participate in your elections.</p>
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Email verification</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Phone verification</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>ID verification</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon bg-danger-soft text-danger">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <h4 class="fw-bold mt-4 mb-3">Automated Notifications</h4>
+                        <p class="text-muted">Keep voters engaged with automated email and SMS notifications for
+                            important election updates.</p>
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Vote reminders</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Result announcements</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Custom messages</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon bg-purple-soft text-purple">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h4 class="fw-bold mt-4 mb-3">24/7 Support</h4>
+                        <p class="text-muted">Our dedicated support team is available around the clock to assist with
+                            any questions or issues.</p>
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Live chat</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Email support</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Phone support</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5">
+                <a href="#" class="btn btn-outline-primary btn-lg px-5">
+                    <i class="fas fa-list-ul me-2"></i>View All Features
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section py-6">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-5 mb-lg-0">
+                    <div class="pe-lg-5">
+                        <span class="badge bg-primary-soft text-primary mb-3 px-3 py-2">
+                            <i class="fas fa-info-circle me-2"></i>About Our Platform
+                        </span>
+                        <h2 class="fw-bold display-4 mb-4">Secure & Transparent <span class="text-primary">Voting
+                                Solutions</span></h2>
+                        <p class="lead text-muted mb-4">Empowering organizations worldwide with cutting-edge voting
+                            technology that ensures integrity, security, and accessibility in every election.</p>
+
+                        <div class="features-grid mb-4">
+                            <div class="feature-card p-4 rounded-3 mb-3">
+                                <div class="d-flex">
+                                    <div class="feature-icon bg-primary-soft text-primary rounded-3 p-3 me-3">
+                                        <i class="fas fa-shield-alt fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="h5 fw-bold mb-2">Military-Grade Security</h4>
+                                        <p class="mb-0 text-muted">End-to-end encryption and blockchain technology
+                                            ensure tamper-proof voting.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="feature-card p-4 rounded-3">
+                                <div class="d-flex">
+                                    <div class="feature-icon bg-success-soft text-success rounded-3 p-3 me-3">
+                                        <i class="fas fa-globe fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="h5 fw-bold mb-2">Global Reach</h4>
+                                        <p class="mb-0 text-muted">Supporting democratic processes in over 50 countries
+                                            worldwide.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="benefits-list bg-light p-4 rounded-3 mb-4">
+                            <h5 class="fw-bold mb-3">Why Choose Our Platform:</h5>
+                            <ul class="list-unstyled mb-0">
+                                <li class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>End-to-end encrypted voting process</span>
+                                </li>
+                                <li class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>Biometric and multi-factor authentication</span>
+                                </li>
+                                <li class="d-flex align-items-center">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>24/7 dedicated support team</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="cta-buttons d-flex flex-wrap align-items-center gap-4 pt-3">
+                            <a href="#contact" class="btn btn-halay btn-primary btn-lg px-5 py-3">
+                                <i class="fas fa-envelope me-2"></i>Get in Touch
+                            </a>
+                            <a href="#" class="btn btn-halay btn-outline-primary btn-lg px-5 py-3">
+                                Learn More <i class="fas fa-arrow-right ms-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="about-image-container position-relative p-4">
+                        <img src="./images/image.png" alt="Voting System" class="img-fluid rounded-4 shadow-lg">
+
+                        <div class="floating-badge top-left bg-white p-3 rounded-circle shadow-sm">
+                            <i class="fas fa-lock text-primary"></i>
+                        </div>
+
+                        <div class="floating-badge bottom-right bg-white p-3 rounded-circle shadow-sm">
+                            <i class="fas fa-chart-pie text-success"></i>
+                        </div>
+
+                        <div class="stats-card bg-white p-3 rounded-3 shadow-sm">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-wrapper bg-primary-soft p-2 rounded-3 me-3">
+                                    <i class="fas fa-users text-primary"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0 fw-bold text-dark">10,000+</h5>
+                                    <small class="text-muted">Active Organizations</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="experience-badge bg-primary text-white p-3 rounded-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-medal fa-2x me-3"></i>
+                                <div>
+                                    <h5 class="mb-0 fw-bold">5+ Years</h5>
+                                    <small>of Trusted Service</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="wave-shape-bottom">
+            <svg viewBox="0 0 1440 120" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M0 60L60 70C120 80 240 100 360 100C480 100 600 80 720 60C840 40 960 20 1080 20C1200 20 1320 40 1380 50L1440 60V0H1380C1320 0 1200 0 1080 0C960 0 840 0 720 0C600 0 480 0 360 0C240 0 120 0 60 0H0V60Z"
+                    fill="#f8f9fc" />
+            </svg>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Contact Us</h2>
+                <p class="text-muted">Have questions? Get in touch with our team.</p>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card shadow">
+                        <div class="card-body p-5">
+                            <form>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="name" class="form-label">Name</label>
+                                        <input type="text" class="form-control" id="name" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="email" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="email" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="subject" class="form-label">Subject</label>
+                                    <input type="text" class="form-control" id="subject" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="message" class="form-label">Message</label>
+                                    <textarea class="form-control" id="message" rows="4" required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Send Message</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-section">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Company Info -->
+                <div class="col-lg-4 mb-4 mb-lg-0">
+                    <div class="footer-logo">
+                        <i class="fas fa-vote-yea"></i>
+                        <span>VoteSys</span>
+                    </div>
+                    <p>Empowering organizations with secure and transparent voting solutions. Our platform ensures the
+                        integrity of every vote cast.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-icon" data-bs-toggle="tooltip" title="Facebook"><i
+                                class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon" data-bs-toggle="tooltip" title="Twitter"><i
+                                class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon" data-bs-toggle="tooltip" title="LinkedIn"><i
+                                class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-icon" data-bs-toggle="tooltip" title="Instagram"><i
+                                class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-6 col-md-3 col-lg-2">
+                    <h5>Quick Links</h5>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-chevron-right me-2"></i>Home</a></li>
+                        <li><a href="#features"><i class="fas fa-chevron-right me-2"></i>Features</a></li>
+                        <li><a href="#about"><i class="fas fa-chevron-right me-2"></i>About Us</a></li>
+                        <li><a href="#contact"><i class="fas fa-chevron-right me-2"></i>Contact</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right me-2"></i>FAQs</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="col-6 col-md-3 col-lg-2">
+                    <h5>Contact Us</h5>
+                    <ul class="contact-info">
+                        <li>
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>123 Election St, Phnom Penh, Cambodia</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-phone-alt"></i>
+                            <a href="tel:+85512345678">+855 12 345 678</a>
+                        </li>
+                        <li>
+                            <i class="fas fa-envelope"></i>
+                            <a href="mailto:info@votesys.com">info@votesys.com</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div class="col-lg-4">
+                    <h5>Newsletter</h5>
+                    <p>Subscribe to our newsletter for the latest updates and news.</p>
+                    <form class="newsletter-form">
+                        <div class="input-group">
+                            <input type="email" class="form-control" placeholder="Your email" required>
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                    <div class="mt-4">
+                        <h6 class="mb-3">Download Our App</h6>
+                        <div class="app-download">
+                            <a href="#" class="btn btn-outline-light btn-sm me-2 mb-2">
+                                <i class="fab fa-google-play me-2"></i> Google Play
+                            </a>
+                            <a href="#" class="btn btn-outline-light btn-sm mb-2">
+                                <i class="fab fa-apple me-2"></i> App Store
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="row align-items-center">
+                    <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                        <p class="mb-0">&copy; 2023 VoteSys. All rights reserved.</p>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end">
+                        <div class="footer-legal">
+                            <a href="#">Privacy Policy</a>
+                            <span class="mx-2">•</span>
+                            <a href="#">Terms of Service</a>
+                            <span class="mx-2">•</span>
+                            <a href="#">Cookie Policy</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back to Top Button -->
+        <a href="#" class="back-to-top">
+            <i class="fas fa-arrow-up"></i>
+        </a>
+    </footer>
+
+    <!-- Auth Modal -->
+    <div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <ul class="nav nav-tabs nav-justified w-100" id="authTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login"
+                                type="button" role="tab">Login</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="register-tab" data-bs-toggle="tab" data-bs-target="#register"
+                                type="button" role="tab">Register</button>
+                        </li>
+                    </ul>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="tab-content" id="authTabsContent">
+                        <!-- Login Form -->
+                        <div class="tab-pane fade show active" id="login" role="tabpanel">
+                            <form id="loginForm">
+                                <div id="loginAlert" class="alert d-none" role="alert"></div>
+                                <div class="mb-3">
+                                    <label for="loginEmail" class="form-label">Email address</label>
+                                    <input type="email" class="form-control" id="loginEmail" required>
+                                </div>
+                                <div class="mb-4">
+                                    <label for="loginPassword" class="form-label">Password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="loginPassword" required>
+                                        <button class="btn btn-outline-secondary toggle-password" type="button">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="form-text text-end">
+                                        <a href="#" class="text-decoration-none">Forgot password?</a>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                                </button>
+                            </form>
+                            <div class="text-center mt-3">
+                                <p class="mb-0">Don't have an account? <a href="#" class="text-primary"
+                                        id="showRegister">Register</a></p>
+                            </div>
+                        </div>
+
+                        <!-- Register Form -->
+                        <div class="tab-pane fade" id="register" role="tabpanel">
+                            <form id="registerForm">
+                                <div id="registerAlert" class="alert d-none" role="alert"></div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="firstName" class="form-label">First Name</label>
+                                        <input type="text" class="form-control" id="firstName" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="lastName" class="form-label">Last Name</label>
+                                        <input type="text" class="form-control" id="lastName" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="registerEmail" class="form-label">Email address</label>
+                                    <input type="email" class="form-control" id="registerEmail" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="registerPassword" class="form-label">Password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="registerPassword" required
+                                            minlength="6">
+                                        <button class="btn btn-outline-secondary toggle-password" type="button">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div id="passwordHelp" class="form-text">Must be at least 6 characters long</div>
+                                </div>
+                                <div class="mb-4">
+                                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                                    <input type="password" class="form-control" id="confirmPassword" required>
+                                </div>
+                                <div class="form-check mb-4">
+                                    <input class="form-check-input" type="checkbox" id="terms" required>
+                                    <label class="form-check-label" for="terms">
+                                        I agree to the <a href="#" class="text-primary">Terms of Service</a> and <a
+                                            href="#" class="text-primary">Privacy Policy</a>
+                                    </label>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-user-plus me-2"></i>Create Account
+                                </button>
+                            </form>
+                            <div class="text-center mt-3">
+                                <p class="mb-0">Already have an account? <a href="#" class="text-primary"
+                                        id="showLogin">Login</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS Animation -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- Axios for HTTP requests -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        // Toggle password visibility
+        document.querySelectorAll('.toggle-password').forEach(button => {
+            button.addEventListener('click', function () {
+                const input = this.previousElementSibling;
+                const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                input.setAttribute('type', type);
+                this.querySelector('i').classList.toggle('fa-eye');
+                this.querySelector('i').classList.toggle('fa-eye-slash');
+            });
+        });
+
+        // Switch between login and register tabs
+        document.getElementById('showRegister').addEventListener('click', function (e) {
+            e.preventDefault();
+            const registerTab = new bootstrap.Tab(document.getElementById('register-tab'));
+            registerTab.show();
+        });
+
+        document.getElementById('showLogin').addEventListener('click', function (e) {
+            e.preventDefault();
+            const loginTab = new bootstrap.Tab(document.getElementById('login-tab'));
+            loginTab.show();
+        });
+
+        // Handle login form submission
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            // Simple validation
+            if (!email || !password) {
+                showAlert('loginAlert', 'Please fill in all fields', 'danger');
+                return;
+            }
+
+
+            // Simple validation
+            if (!email || !password) {
+                showAlert('registerAlert', 'Please fill in all fields', 'danger');
+                return;
+            }
+
+            // Save to localStorage
+            localStorage.setItem('userEmail', email);
+            localStorage.setItem('userPassword', password);
+
+            showAlert('registerAlert', 'Registration successful! Please login.', 'success');
+
+            // Switch to login tab after a delay
+            setTimeout(() => {
+                const loginTab = new bootstrap.Tab(document.getElementById('login-tab'));
+                loginTab.show();
+
+                // Pre-fill login form
+                const loginEmail = document.getElementById('loginEmail');
+                const loginPassword = document.getElementById('loginPassword');
+                if (loginEmail) loginEmail.value = email;
+                if (loginPassword) loginPassword.focus();
+
+                // Clear register form
+                registerForm.reset();
+            }, 1500);
+        });
+
+        // Show alert message
+        function showAlert(elementId, message, type) {
+            const alertElement = document.getElementById(elementId);
+            if (!alertElement) return;
+
+            alertElement.textContent = message;
+            alertElement.className = `alert alert-${type} alert-dismissible fade show`;
+            alertElement.classList.remove('d-none');
+
+            // Auto-hide alert after 5 seconds
+            setTimeout(() => {
+                alertElement.classList.add('fade');
+                setTimeout(() => {
+                    alertElement.classList.add('d-none');
+                    alertElement.classList.remove('fade', `alert-${type}`, 'show');
+                }, 150);
+            }, 5000);
+        }
+
+        // Back to Top Button
+        const backToTopButton = document.querySelector('.back-to-top');
+
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopButton?.classList.add('active');
+            } else {
+                backToTopButton?.classList.remove('active');
+            }
+        });
+
+        backToTopButton?.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Check if user is already logged in
+        document.addEventListener('DOMContentLoaded', function () {
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser && window.location.pathname.endsWith('index.html')) {
+                window.location.href = 'voting.html';
+            }
+
+            // Initialize tooltips
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script>
+    <!-- Axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Auth Script -->
+    <script src="./js/auth.js"></script>
+    <!-- Navigation Script -->
+    <script src="./js/nav.js"></script>
+
+</body>
+
+</html>

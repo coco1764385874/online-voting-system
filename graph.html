@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voting System</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="shortcut icon" href="/images/1.png" type="image/x-icon">
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --secondary-color: #2e59d9;
+            --accent-color: #f6c23e;
+            --dark-color: #5a5c69;
+            --light-color: #f8f9fc;
+        }
+
+        .profile-img {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid white;
+            transition: all 0.3s ease;
+        }
+
+        .profile-img:hover {
+            transform: scale(1.1);
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            min-width: 200px;
+            z-index: 1000;
+        }
+
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 0.5rem 1rem;
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+        }
+
+        .dropdown-divider {
+            border-top: 1px solid #e3e6f0;
+            margin: 0.5rem 0;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <!-- Navigation -->
+    <nav class="bg-gradient-to-r from-blue-600 to-blue-800 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-vote-yea text-2xl"></i>
+                    <span class="text-xl font-bold">VoteSys</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="voting.html" id="D" class="px-3 py-2 hover:bg-blue-700 rounded-md transition">
+                        <i class="fas fa-home mr-1"></i> Home
+                    </a>
+                    <a href="results.html" id="D" class="px-3 py-2 hover:bg-blue-700 rounded-md transition">
+                        <i class="fas fa-poll mr-1"></i> Results
+                    </a>
+                    <a href="#" id="D" class="px-3 py-2 bg-blue-700 rounded-md transition">
+                        <i class="fas fa-chart-pie mr-1"></i> Graphs
+                    </a>
+
+                    <!-- Profile Dropdown -->
+                    <div class="dropdown relative ml-4">
+                        <button class="flex items-center space-x-2 focus:outline-none group" id="profileDropdownBtn">
+                            <img src="" alt="Profile" 
+                                class="w-8 h-8 md:w-10 md:h-10 rounded-full object-cover border-2 border-white shadow-sm" 
+                                id="profileImage" 
+                                data-profile-image="true"
+                                onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=U&background=4e73df&color=fff'">
+                            <span class="hidden md:inline-block text-white font-medium" id="userName">User</span>
+                            <span class="w-8 h-8 flex items-center justify-center rounded-full border-2 border-white hover:bg-blue-700 transition-colors ml-2">
+                                <i class="fas fa-bars text-white text-sm"></i>
+                            </span>
+                        </button>
+                        <div class="dropdown-menu hidden absolute right-0 mt-2 w-56 bg-white rounded-md shadow-lg py-1 z-50">
+                            <div class="px-4 py-3 border-b">
+                                <p class="text-sm font-medium text-gray-900 truncate" id="userEmail">Loading...</p>
+                                <p class="text-xs text-gray-500">Voter</p>
+                            </div>
+                            <div class="py-1">
+                                <a href="#" id="profileSettingsBtn" class="dropdown-item group">
+                                    <i class="fas fa-user-edit mr-2 text-gray-500 group-hover:text-blue-600"></i> Profile Settings
+                                </a>
+                                <a href="#" id="changePasswordBtn" class="dropdown-item group">
+                                    <i class="fas fa-key mr-2 text-gray-500 group-hover:text-blue-600"></i> Change Password
+                                </a>
+                            </div>
+                            <div class="border-t border-gray-100"></div>
+                            <div class="py-1">
+                                <a href="#" id="logoutBtn" class="dropdown-item group text-red-600 hover:bg-red-50">
+                                    <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Voting Statistics</h1>
+                <p class="text-gray-500">Detailed analytics and insights</p>
+            </div>
+            <div class="flex space-x-3">
+                <button id="printBtn" class="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-colors">
+                    <i class="fas fa-print mr-2"></i> Print
+                </button>
+                <button id="exportBtn" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
+                    <i class="fas fa-file-export mr-2"></i> Export Data
+                </button>
+                <a href="voting.html"
+                    class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i> Back to Voting
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div class="stat-card bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">Total Votes</p>
+                        <p id="totalVotes" class="text-2xl font-bold text-blue-600">0</p>
+                    </div>
+                    <div class="p-3 bg-blue-100 rounded-lg">
+                        <i class="fas fa-vote-yea text-blue-600"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">Voters</p>
+                        <p id="totalVoters" class="text-2xl font-bold text-green-600">0</p>
+                    </div>
+                    <div class="p-3 bg-green-100 rounded-lg">
+                        <i class="fas fa-users text-green-500 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">Candidates</p>
+                        <p id="totalCandidates" class="text-2xl font-bold text-purple-600">0</p>
+                    </div>
+                    <div class="p-3 bg-purple-100 rounded-lg">
+                        <i class="fas fa-user-tie text-purple-500 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">Participation</p>
+                        <p id="participation" class="text-2xl font-bold text-yellow-600">0%</p>
+                    </div>
+                    <div class="p-3 bg-yellow-100 rounded-lg">
+                        <i class="fas fa-chart-pie text-yellow-500 text-xl"></i>
+                    </div>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-1.5 mt-3">
+                    <div id="participationBar" class="bg-yellow-500 h-1.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Vote Distribution -->
+            <div class="lg:col-span-2 bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                <h2 class="text-xl font-semibold text-gray-800 mb-6">Vote Distribution</h2>
+                <div class="chart-container">
+                    <canvas id="voteDistributionChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Gender Distribution -->
+            <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                <h2 class="text-xl font-semibold text-gray-800 mb-6">Gender Distribution</h2>
+                <div class="chart-container">
+                    <canvas id="genderChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Age Distribution -->
+            <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                <h2 class="text-xl font-semibold text-gray-800 mb-6">Age Groups</h2>
+                <div class="chart-container">
+                    <canvas id="ageChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                <h2 class="text-xl font-semibold text-gray-800 mb-6">Recent Activity</h2>
+                <div id="recentActivity" class="space-y-4">
+                    <div class="flex items-start">
+                        <div class="bg-blue-100 p-2 rounded-full mr-3">
+                            <i class="fas fa-user-plus text-blue-500"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium">New voter registered</p>
+                            <p class="text-xs text-gray-500">2 minutes ago</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="bg-green-100 p-2 rounded-full mr-3">
+                            <i class="fas fa-vote-yea text-green-500"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium">Vote recorded for John Doe</p>
+                            <p class="text-xs text-gray-500">15 minutes ago</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Last Updated -->
+        <div class="text-center text-sm text-gray-500 mt-8 pt-6 border-t border-gray-200">
+            <i class="far fa-clock mr-1"></i> Last updated: <span id="lastUpdated">Just now</span>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/graph.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/nav.js"></script>
+    <script>
+        // Toggle dropdown menu
+        document.getElementById('profileDropdownBtn')?.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const menu = this.nextElementSibling;
+            menu.classList.toggle('hidden');
+            
+            // Close when clicking outside
+            const closeMenu = (e) => {
+                if (!menu.contains(e.target) && e.target !== this) {
+                    menu.classList.add('hidden');
+                    document.removeEventListener('click', closeMenu);
+                }
+            };
+            
+            if (!menu.classList.contains('hidden')) {
+                setTimeout(() => document.addEventListener('click', closeMenu));
+            }
+        });
+        
+        // Load user data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            if (currentUser) {
+                // Update user info in the header
+                const userNameElement = document.getElementById('userName');
+                const userEmailElement = document.getElementById('userEmail');
+                const profileImage = document.getElementById('profileImage');
+                
+                if (userNameElement) {
+                    const firstName = currentUser.firstName || currentUser.first_name || '';
+                    const lastName = currentUser.lastName || currentUser.last_name || '';
+                    userNameElement.textContent = `${firstName} ${lastName}`.trim() || 'User';
+                }
+                
+                if (userEmailElement) {
+                    userEmailElement.textContent = currentUser.email || '';
+                }
+                
+                if (profileImage && currentUser.profileImage) {
+                    profileImage.src = currentUser.profileImage;
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
